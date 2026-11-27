@@ -65,10 +65,13 @@ echo            INSTALLATION COMPLETED! 🎉
 echo ==================================================
 echo  Location: %TARGET_DIR%
 echo.
-echo  👉 1. Add your tokens (Max 10 per run safe limit):
+echo  👉 1. Add your tokens:
 echo     %TARGET_DIR%\input\tokens.txt
 echo.
-echo  👉 2. Launch MultiTool anytime by typing:
+echo  👉 2. Put your Captcha API Key in:
+echo     %TARGET_DIR%\input\config.json  (Format: {"keylol": "YOUR_API_KEY"})
+echo.
+echo  👉 3. Launch MultiTool anytime by typing:
 echo     multitool
 echo     (or double click run.bat on your Desktop)
 echo ==================================================

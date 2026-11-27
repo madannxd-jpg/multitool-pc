@@ -164,10 +164,13 @@ Write-Host "           INSTALLATION COMPLETED! 🎉             " -ForegroundCol
 Write-Host "==================================================" -ForegroundColor Green
 Write-Host " Location: $installDir" -ForegroundColor White
 Write-Host ""
-Write-Host " 👉 1. Add your tokens (Max 10 per run safe limit):" -ForegroundColor Yellow
+Write-Host " 👉 1. Add your tokens:" -ForegroundColor Yellow
 Write-Host "    $inputDir\tokens.txt" -ForegroundColor White
 Write-Host ""
-Write-Host " 👉 2. Launch MultiTool anytime by typing:" -ForegroundColor Yellow
+Write-Host " 👉 2. Put your Captcha API Key in:" -ForegroundColor Yellow
+Write-Host "    $inputDir\config.json (Format: {""keylol"": ""YOUR_API_KEY""})" -ForegroundColor White
+Write-Host ""
+Write-Host " 👉 3. Launch MultiTool anytime by typing:" -ForegroundColor Yellow
 Write-Host "    multitool" -ForegroundColor White
 Write-Host "    (or double-click run.bat on your Desktop)" -ForegroundColor Gray
 Write-Host "==================================================" -ForegroundColor Green
