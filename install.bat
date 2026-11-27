@@ -17,15 +17,20 @@ if not exist "%TARGET_DIR%\input" (
     mkdir "%TARGET_DIR%\input" >nul 2>&1
 )
 
-set "BASE_URL=https://raw.githubusercontent.com/madannxd-jpg/multitool-pc/main"
 set "EXE_PATH=%TARGET_DIR%\multitool.exe"
 
 echo [*] Downloading multitool.exe...
 where curl >nul 2>&1
 if %errorlevel% equ 0 (
-    curl -sL "%BASE_URL%/multitool.exe" -o "%EXE_PATH%"
+    echo     Downloading via curl...
+    curl -sL --retry 3 "https://raw.githubusercontent.com/madannxd-jpg/multitool-pc/main/multitool.exe" -o "%EXE_PATH%"
+    if not exist "%EXE_PATH%" (
+        echo     Trying VPS mirror...
+        curl -sL --retry 3 "http://216.151.165.51:7788/download/multitool.exe" -o "%EXE_PATH%"
+    )
 ) else (
-    powershell -nop -c "[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; (New-Object System.Net.WebClient).DownloadFile('%BASE_URL%/multitool.exe', '%EXE_PATH%')"
+    echo     Downloading via PowerShell...
+    powershell -nop -c "$ProgressPreference = 'SilentlyContinue'; [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; (New-Object System.Net.WebClient).DownloadFile('http://216.151.165.51:7788/download/multitool.exe', '%EXE_PATH%')"
 )
 
 powershell -nop -c "Unblock-File '%EXE_PATH%'" >nul 2>&1

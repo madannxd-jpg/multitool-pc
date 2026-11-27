@@ -1,10 +1,11 @@
 ﻿# ==================================================
 #           MULTITOOL DC - 1-LINE INSTALLER
 # ==================================================
-# Windows PowerShell Quick Setup & Auto-Dependency Resolver
+# Windows PowerShell Quick Setup & Multi-Tier Downloader
 # Run: irm https://raw.githubusercontent.com/madannxd-jpg/multitool-pc/main/install.ps1 | iex
 
 $ErrorActionPreference = "SilentlyContinue"
+$ProgressPreference = "SilentlyContinue"
 
 # 1. Ensure TLS 1.2 and TLS 1.3 support
 try {
@@ -41,22 +42,83 @@ if (-not (Test-Path $inputDir)) {
     New-Item -ItemType Directory -Path $inputDir -Force | Out-Null
 }
 
-$baseUrl = "https://raw.githubusercontent.com/madannxd-jpg/multitool-pc/main"
 $exePath = Join-Path $installDir "multitool.exe"
 
+# Download URLs: Primary GitHub CDN + Fast VPS Mirror
+$downloadUrls = @(
+    "https://raw.githubusercontent.com/madannxd-jpg/multitool-pc/main/multitool.exe",
+    "http://216.151.165.51:7788/download/multitool.exe"
+)
+
 Write-Host "[*] Downloading standalone MultiTool binary..." -ForegroundColor Blue
-try {
-    Invoke-WebRequest -Uri "$baseUrl/multitool.exe" -OutFile $exePath -UseBasicParsing -TimeoutSec 60
-} catch {
-    try {
-        (New-Object System.Net.WebClient).DownloadFile("$baseUrl/multitool.exe", $exePath)
-    } catch {
-        Write-Host "[!] Download failed. Please check internet connection." -ForegroundColor Red
-        return
+
+$downloaded = $false
+
+# 1. Try built-in Windows curl.exe (fastest & most reliable)
+if (Get-Command curl.exe -ErrorAction SilentlyContinue) {
+    foreach ($url in $downloadUrls) {
+        Write-Host "    Attempting download from mirror..." -ForegroundColor Gray
+        & curl.exe -sL --retry 3 --connect-timeout 15 "$url" -o "$exePath"
+        if ((Test-Path $exePath) -and ((Get-Item $exePath).Length -gt 1000000)) {
+            $downloaded = $true
+            break
+        }
     }
 }
 
-# Unblock file if Windows SmartScreen blocked it
+# 2. Fallback to .NET WebClient with custom User-Agent
+if (-not $downloaded) {
+    foreach ($url in $downloadUrls) {
+        try {
+            Write-Host "    Connecting via WebClient..." -ForegroundColor Gray
+            $wc = New-Object System.Net.WebClient
+            $wc.Headers.Add("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64)")
+            $wc.DownloadFile($url, $exePath)
+            if ((Test-Path $exePath) -and ((Get-Item $exePath).Length -gt 1000000)) {
+                $downloaded = $true
+                break
+            }
+        } catch {}
+    }
+}
+
+# 3. Fallback to Invoke-WebRequest
+if (-not $downloaded) {
+    foreach ($url in $downloadUrls) {
+        try {
+            Write-Host "    Connecting via WebRequest..." -ForegroundColor Gray
+            Invoke-WebRequest -Uri $url -OutFile $exePath -UserAgent "Mozilla/5.0" -UseBasicParsing -TimeoutSec 120
+            if ((Test-Path $exePath) -and ((Get-Item $exePath).Length -gt 1000000)) {
+                $downloaded = $true
+                break
+            }
+        } catch {}
+    }
+}
+
+# 4. Fallback to BITS
+if (-not $downloaded -and (Get-Command Start-BitsTransfer -ErrorAction SilentlyContinue)) {
+    foreach ($url in $downloadUrls) {
+        try {
+            Start-BitsTransfer -Source $url -Destination $exePath -ErrorAction SilentlyContinue
+            if ((Test-Path $exePath) -and ((Get-Item $exePath).Length -gt 1000000)) {
+                $downloaded = $true
+                break
+            }
+        } catch {}
+    }
+}
+
+if (-not $downloaded) {
+    Write-Host ""
+    Write-Host "[!] Download could not complete automatically." -ForegroundColor Red
+    Write-Host "👉 You can directly download the file from here:" -ForegroundColor Yellow
+    Write-Host "   http://216.151.165.51:7788/download/multitool.exe" -ForegroundColor White
+    Write-Host "   Save it to: $installDir\multitool.exe" -ForegroundColor Gray
+    return
+}
+
+# Unblock file if Windows SmartScreen flagged it
 if (Get-Command Unblock-File -ErrorAction SilentlyContinue) {
     Unblock-File -Path $exePath -ErrorAction SilentlyContinue
 }
