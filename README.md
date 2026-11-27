@@ -57,9 +57,18 @@ curl -sL https://raw.githubusercontent.com/madannxd-jpg/multitool-pc/main/instal
    - Phone locked (quarantine code 40002).
    - Nitro status, available boost slots, 2FA status.
 
-4. **Token Sorter**:
+4. **Add / Paste Tokens**:
+   - Auto-verify tokens via Discord API and replace `input/tokens.txt` with only working accounts.
+
+5. **Token Sorter**:
    - Cleans `input/tokens.txt` keeping only valid active accounts.
    - Moves dead and locked tokens into `input/invalidtoken.txt`.
+
+6. **Set Captcha API Key**:
+   - Configure KeyLol captcha API key directly from CLI without opening JSON files manually.
+
+7. **Add / Paste Proxies**:
+   - Paste proxies in bulk (auto-converts `ip:port:user:pass` to standard format, deduplicates, and replaces `input/proxies.txt`).
 
 ---
 
