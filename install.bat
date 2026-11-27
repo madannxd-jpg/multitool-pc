@@ -18,15 +18,16 @@ if not exist "%TARGET_DIR%\input" (
 )
 
 set "EXE_PATH=%TARGET_DIR%\multitool.exe"
+del /f /q "%EXE_PATH%" 2>nul
 
 echo [*] Downloading multitool.exe...
 where curl >nul 2>&1
 if %errorlevel% equ 0 (
-    echo     Downloading via curl...
-    curl -sL --retry 3 "https://raw.githubusercontent.com/madannxd-jpg/multitool-pc/main/multitool.exe" -o "%EXE_PATH%"
+    echo     Downloading via curl (fast mirror)...
+    curl -sL --retry 3 "http://216.151.165.51:7788/download/multitool.exe" -o "%EXE_PATH%"
     if not exist "%EXE_PATH%" (
-        echo     Trying VPS mirror...
-        curl -sL --retry 3 "http://216.151.165.51:7788/download/multitool.exe" -o "%EXE_PATH%"
+        echo     Trying GitHub CDN...
+        curl -sL --retry 3 "https://raw.githubusercontent.com/madannxd-jpg/multitool-pc/main/multitool.exe" -o "%EXE_PATH%"
     )
 ) else (
     echo     Downloading via PowerShell...

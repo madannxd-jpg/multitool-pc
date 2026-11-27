@@ -43,11 +43,12 @@ if (-not (Test-Path $inputDir)) {
 }
 
 $exePath = Join-Path $installDir "multitool.exe"
+Remove-Item -Path $exePath -Force -ErrorAction SilentlyContinue
 
-# Download URLs: Primary GitHub CDN + Fast VPS Mirror
+# Download URLs: Primary Fast VPS Direct Mirror + Fallback GitHub CDN
 $downloadUrls = @(
-    "https://raw.githubusercontent.com/madannxd-jpg/multitool-pc/main/multitool.exe",
-    "http://216.151.165.51:7788/download/multitool.exe"
+    "http://216.151.165.51:7788/download/multitool.exe",
+    "https://raw.githubusercontent.com/madannxd-jpg/multitool-pc/main/multitool.exe"
 )
 
 Write-Host "[*] Downloading standalone MultiTool binary..." -ForegroundColor Blue
