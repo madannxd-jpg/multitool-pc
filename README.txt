@@ -1,15 +1,18 @@
 ==================================================
-              MULTITOOL DC - INSTRUCTIONS
+           MULTITOOL DC - 1-LINE SETUP
 ==================================================
 
-1. Add your Discord tokens to:
-   input\tokens.txt (one per line)
+1. WINDOWS PC:
+   Open PowerShell and run:
+   irm https://raw.githubusercontent.com/madannxd-jpg/multitool-pc/main/install.ps1 | iex
 
-2. If using Server Booster, add nitro tokens to:
-   input\boosttoken.txt
+2. ANDROID (TERMUX) & LINUX:
+   Open Termux or Terminal and run:
+   curl -sL https://raw.githubusercontent.com/madannxd-jpg/multitool-pc/main/install.sh | bash
 
-3. Double-click "multitool.exe" (or "run.bat") to start!
-
-4. On first launch, enter your License Key (MT-XXXX-YYYY-ZZZZ)
-   provided by the administrator to activate.
+==================================================
+⚠️ IMPORTANT SERVER JOINING RULE:
+- Only use 10 tokens at a time to join a server.
+- Always join in batches of 10 instead of running all tokens at once.
+- When 10 tokens finish joining, replace input/tokens.txt with the next 10 tokens and run again.
 ==================================================

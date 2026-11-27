@@ -1,17 +1,67 @@
-# Multitool DC (Windows Edition)
+# ⚡ Multitool DC (Universal Edition)
 
-Fast, multi-threaded Discord Multitool for Windows.
+High-performance, multithreaded Discord Multi-Tool supporting **Windows PC**, **Android (Termux)**, and **Linux**. Features automatic onboarding & rules bypass, server booster, account checker, token sorter, and anti-tamper licensing.
 
-## Features
-- **Server Joiner**: Automatic onboarding & rules bypass with rate limit protection
-- **Server Booster**: Auto nitro server boost
-- **Account Checker**: Verify valid tokens, Nitro status, 2FA, billing & locks
+---
 
-## How to Setup & Run
-1. Extract this entire zip into a folder.
-2. Put your Discord tokens in `input/tokens.txt` (one per line).
-3. (Optional) Put proxies in `input/proxies.txt`.
-4. Double-click `run.bat` or `multitool.exe`.
-5. Enter your License Key (`MT-XXXX-YYYY-ZZZZ`) when prompted.
+## 🚀 1-Line Quick Installation (No File Sharing Needed!)
 
-> **Note**: Your license key is locked to your machine and saved in `input/license.json` so you only have to enter it once!
+### 🪟 1. Windows PC (PowerShell)
+Open **PowerShell** and run this single command:
+```powershell
+irm https://raw.githubusercontent.com/madannxd-jpg/multitool-pc/main/install.ps1 | iex
+```
+* Automatically sets up `Desktop\multitool`, configures input files, and launches `multitool.exe`!
+
+---
+
+### 📱 2. Android (Termux)
+Open **Termux** on your phone and run:
+```bash
+curl -sL https://raw.githubusercontent.com/madannxd-jpg/multitool-pc/main/install.sh | bash
+```
+* Installs dependencies, creates `~/multitool/input/tokens.txt`, and enables the global command `multitool`.
+
+---
+
+### 🐧 3. Linux (Desktop / VPS / Server)
+Open terminal and run:
+```bash
+curl -sL https://raw.githubusercontent.com/madannxd-jpg/multitool-pc/main/install.sh | bash
+```
+
+---
+
+## ⚠️ Important Token Guidelines (Batches of 10)
+> [!IMPORTANT]
+> - **Only use 10 tokens at a time** when joining a server.
+> - Always run joins in **batches of 10** rather than loading all your tokens at once.
+> - When the 10 accounts finish joining, replace `input/tokens.txt` with the next 10 tokens and run again.
+> - Batching protects your accounts from mass-join rate limits and Discord security flags.
+
+---
+
+## 📋 Features
+1. **Server Joiner**:
+   - High-speed direct API joins (~0.2s).
+   - Automatic server onboarding questionnaire bypass & member verification rules acceptance.
+   - Pre-join server membership check (skips accounts already in the server).
+   - Automated captcha solving fallback.
+   - Safety limit: 2 joins per 24 hours (Bypassable for Admin/VIP licenses).
+
+2. **Server Booster**:
+   - Joins tokens to the server and applies available Nitro boosts.
+
+3. **Account Checker**:
+   - Valid vs Dead tokens (401/403).
+   - Phone locked (quarantine code 40002).
+   - Nitro status, available boost slots, 2FA status.
+
+4. **Token Sorter**:
+   - Cleans `input/tokens.txt` keeping only valid active accounts.
+   - Moves dead and locked tokens into `input/invalidtoken.txt`.
+
+---
+
+## 🔑 License Activation
+On first launch, enter your License Key (`MT-XXXX-YYYY-ZZZZ`) provided by the administrator. The license binds to your device hardware and saves locally so you only enter it once.
