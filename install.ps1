@@ -1,17 +1,30 @@
 ﻿# ==================================================
 #           MULTITOOL DC - 1-LINE INSTALLER
 # ==================================================
-# Windows PowerShell Quick Setup
+# Windows PowerShell Quick Setup & Auto-Dependency Resolver
 # Run: irm https://raw.githubusercontent.com/madannxd-jpg/multitool-pc/main/install.ps1 | iex
 
-$ErrorActionPreference = "Stop"
-[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+$ErrorActionPreference = "SilentlyContinue"
+
+# 1. Ensure TLS 1.2 and TLS 1.3 support
+try {
+    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 -bor [Net.SecurityProtocolType]::Tls13
+} catch {
+    try {
+        [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+    } catch {}
+}
+
+# 2. Bypass process execution policy
+try {
+    Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
+} catch {}
 
 Write-Host ""
 Write-Host "==================================================" -ForegroundColor Cyan
 Write-Host "          MULTITOOL DC - WINDOWS SETUP            " -ForegroundColor Cyan
 Write-Host "==================================================" -ForegroundColor Cyan
-Write-Host "[*] Setting up MultiTool on your PC..." -ForegroundColor Yellow
+Write-Host "[*] Checking system requirements and setup..." -ForegroundColor Yellow
 
 $desktop = [Environment]::GetFolderPath("Desktop")
 if (-not $desktop -or -not (Test-Path $desktop)) {
@@ -31,8 +44,22 @@ if (-not (Test-Path $inputDir)) {
 $baseUrl = "https://raw.githubusercontent.com/madannxd-jpg/multitool-pc/main"
 $exePath = Join-Path $installDir "multitool.exe"
 
-Write-Host "[*] Downloading multitool.exe..." -ForegroundColor Blue
-Invoke-WebRequest -Uri "$baseUrl/multitool.exe" -OutFile $exePath -UseBasicParsing
+Write-Host "[*] Downloading standalone MultiTool binary..." -ForegroundColor Blue
+try {
+    Invoke-WebRequest -Uri "$baseUrl/multitool.exe" -OutFile $exePath -UseBasicParsing -TimeoutSec 60
+} catch {
+    try {
+        (New-Object System.Net.WebClient).DownloadFile("$baseUrl/multitool.exe", $exePath)
+    } catch {
+        Write-Host "[!] Download failed. Please check internet connection." -ForegroundColor Red
+        return
+    }
+}
+
+# Unblock file if Windows SmartScreen blocked it
+if (Get-Command Unblock-File -ErrorAction SilentlyContinue) {
+    Unblock-File -Path $exePath -ErrorAction SilentlyContinue
+}
 
 # Initialize input template files
 $files = @(
@@ -49,9 +76,9 @@ foreach ($f in $files) {
     }
 }
 
-# Create run.bat helper
+# Create desktop launcher / run.bat helper
 $batPath = Join-Path $installDir "run.bat"
-Set-Content -Path $batPath -Value "@echo off`r`nstart multitool.exe`r`nexit"
+Set-Content -Path $batPath -Value "@echo off`r`ntitle MultiTool DC`r`ncd /d `"%~dp0`"`r`nstart multitool.exe`r`nexit"
 
 Write-Host ""
 Write-Host "==================================================" -ForegroundColor Green
@@ -59,10 +86,10 @@ Write-Host "           INSTALLATION COMPLETED! 🎉             " -ForegroundCol
 Write-Host "==================================================" -ForegroundColor Green
 Write-Host " Location: $installDir" -ForegroundColor White
 Write-Host ""
-Write-Host " 👉 1. Add your tokens to:" -ForegroundColor Yellow
+Write-Host " 👉 1. Add your tokens (Max 10 per run safe limit):" -ForegroundColor Yellow
 Write-Host "    $inputDir\tokens.txt" -ForegroundColor White
 Write-Host ""
-Write-Host " 👉 2. Starting MultiTool now..." -ForegroundColor Cyan
+Write-Host " 👉 2. MultiTool will start automatically..." -ForegroundColor Cyan
 Write-Host "==================================================" -ForegroundColor Green
 Write-Host ""
 

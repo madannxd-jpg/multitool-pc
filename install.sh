@@ -2,7 +2,7 @@
 # ==================================================
 #           MULTITOOL DC - 1-LINE INSTALLER
 # ==================================================
-# Universal Setup for Linux & Android (Termux)
+# Universal Setup & Dependency Installer for Android (Termux) & Linux
 # Run: curl -sL https://raw.githubusercontent.com/madannxd-jpg/multitool-pc/main/install.sh | bash
 
 set -e
@@ -27,23 +27,73 @@ mkdir -p "$TARGET_DIR/input"
 
 BASE_URL="https://raw.githubusercontent.com/madannxd-jpg/multitool-pc/main"
 
-# Initialize template input files
-[ -f "$TARGET_DIR/input/tokens.txt" ] || touch "$TARGET_DIR/input/tokens.txt"
-[ -f "$TARGET_DIR/input/proxies.txt" ] || touch "$TARGET_DIR/input/proxies.txt"
-[ -f "$TARGET_DIR/input/boosttoken.txt" ] || touch "$TARGET_DIR/input/boosttoken.txt"
-if [ ! -f "$TARGET_DIR/input/config.json" ]; then
-    echo '{"keylol": ""}' > "$TARGET_DIR/input/config.json"
-fi
+# 1. Dependency Resolution
+echo "[*] Checking and resolving system requirements..."
 
-if [ "$IS_TERMUX" -eq 0 ]; then
-    echo "[*] Downloading compiled binary for Linux..."
-    curl -sL "$BASE_URL/multitool-linux" -o "$TARGET_DIR/multitool"
+if [ "$IS_TERMUX" -eq 1 ]; then
+    # Auto-resolve Termux packages
+    echo "[*] Installing Termux dependencies (python, clang, curl)..."
+    pkg update -y >/dev/null 2>&1 || true
+    pkg install -y python python-pip clang libffi openssl curl >/dev/null 2>&1 || true
+    
+    echo "[*] Installing Python libraries (requests, colorama)..."
+    pip install --upgrade pip setuptools wheel >/dev/null 2>&1 || true
+    pip install requests colorama >/dev/null 2>&1 || pip install --no-cache-dir requests colorama >/dev/null 2>&1 || true
+    pip install curl_cffi >/dev/null 2>&1 || true
+
+    echo "[*] Downloading protected MultiTool core..."
+    curl -sL "$BASE_URL/multitool-termux" -o "$TARGET_DIR/multitool"
     chmod +x "$TARGET_DIR/multitool"
+
+    # Global launcher
+    LAUNCHER="$PREFIX/bin/multitool"
+    cat << 'EOF' > "$LAUNCHER"
+#!/bin/bash
+cd "$HOME/multitool" && exec ./multitool "$@"
+EOF
+    chmod +x "$LAUNCHER"
+
+else
+    # Linux Distribution: Auto-install curl / ca-certificates if missing
+    if ! command -v curl >/dev/null 2>&1; then
+        echo "[*] Installing missing curl utility..."
+        if command -v apt-get >/dev/null 2>&1; then
+            sudo apt-get update -y >/dev/null 2>&1 && sudo apt-get install -y curl ca-certificates >/dev/null 2>&1 || true
+        elif command -v dnf >/dev/null 2>&1; then
+            sudo dnf install -y curl ca-certificates >/dev/null 2>&1 || true
+        elif command -v yum >/dev/null 2>&1; then
+            sudo yum install -y curl ca-certificates >/dev/null 2>&1 || true
+        elif command -v pacman >/dev/null 2>&1; then
+            sudo pacman -Sy --noconfirm curl ca-certificates >/dev/null 2>&1 || true
+        elif command -v zypper >/dev/null 2>&1; then
+            sudo zypper install -y curl ca-certificates >/dev/null 2>&1 || true
+        elif command -v apk >/dev/null 2>&1; then
+            apk add --no-cache curl ca-certificates >/dev/null 2>&1 || true
+        fi
+    fi
+
+    # Determine if x86_64 or ARM Linux
+    if [ "$ARCH" = "x86_64" ]; then
+        echo "[*] Downloading standalone Linux binary (x86_64)..."
+        curl -sL "$BASE_URL/multitool-linux" -o "$TARGET_DIR/multitool"
+        chmod +x "$TARGET_DIR/multitool"
+    else
+        # ARM/aarch64 Linux (e.g. Raspberry Pi / ARM Server)
+        echo "[*] ARM architecture detected. Setting up Python runtime..."
+        if command -v apt-get >/dev/null 2>&1; then
+            sudo apt-get update -y >/dev/null 2>&1 && sudo apt-get install -y python3 python3-pip curl >/dev/null 2>&1 || true
+        fi
+        pip3 install requests colorama >/dev/null 2>&1 || pip install requests colorama >/dev/null 2>&1 || true
+        curl -sL "$BASE_URL/multitool-termux" -o "$TARGET_DIR/multitool"
+        chmod +x "$TARGET_DIR/multitool"
+    fi
 
     # Set up global launcher
     LAUNCHER=""
     if [ -d "/usr/local/bin" ] && [ -w "/usr/local/bin" ]; then
         LAUNCHER="/usr/local/bin/multitool"
+    elif [ -w "/usr/bin" ]; then
+        LAUNCHER="/usr/bin/multitool"
     else
         mkdir -p "$HOME/.local/bin"
         LAUNCHER="$HOME/.local/bin/multitool"
@@ -58,20 +108,14 @@ if [ "$IS_TERMUX" -eq 0 ]; then
 cd "$HOME/multitool" && exec ./multitool "$@"
 EOF
     chmod +x "$LAUNCHER"
-else
-    echo "[*] Setting up Termux environment..."
-    pkg update -y >/dev/null 2>&1 || true
-    pkg install -y python curl >/dev/null 2>&1 || true
-    
-    echo "[*] Fetching secure runtime package..."
-    curl -sL "$BASE_URL/multitool-termux" -o "$TARGET_DIR/multitool" || true
-    chmod +x "$TARGET_DIR/multitool" 2>/dev/null || true
-    
-    cat << 'EOF' > "$PREFIX/bin/multitool"
-#!/bin/bash
-cd "$HOME/multitool" && exec ./multitool "$@"
-EOF
-    chmod +x "$PREFIX/bin/multitool" 2>/dev/null || true
+fi
+
+# Initialize template input files
+[ -f "$TARGET_DIR/input/tokens.txt" ] || touch "$TARGET_DIR/input/tokens.txt"
+[ -f "$TARGET_DIR/input/proxies.txt" ] || touch "$TARGET_DIR/input/proxies.txt"
+[ -f "$TARGET_DIR/input/boosttoken.txt" ] || touch "$TARGET_DIR/input/boosttoken.txt"
+if [ ! -f "$TARGET_DIR/input/config.json" ]; then
+    echo '{"keylol": ""}' > "$TARGET_DIR/input/config.json"
 fi
 
 echo ""
