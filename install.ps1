@@ -45,9 +45,8 @@ if (-not (Test-Path $inputDir)) {
 $exePath = Join-Path $installDir "multitool.exe"
 Remove-Item -Path $exePath -Force -ErrorAction SilentlyContinue
 
-# Download URLs: Primary Fast VPS Direct Mirror + Fallback GitHub CDN
+# Download URLs: GitHub CDN
 $downloadUrls = @(
-    "http://216.151.165.51:7788/download/multitool.exe",
     "https://raw.githubusercontent.com/madannxd-jpg/multitool-pc/main/multitool.exe"
 )
 
@@ -114,7 +113,7 @@ if (-not $downloaded) {
     Write-Host ""
     Write-Host "[!] Download could not complete automatically." -ForegroundColor Red
     Write-Host "👉 You can directly download the file from here:" -ForegroundColor Yellow
-    Write-Host "   http://216.151.165.51:7788/download/multitool.exe" -ForegroundColor White
+    Write-Host "   https://raw.githubusercontent.com/madannxd-jpg/multitool-pc/main/multitool.exe" -ForegroundColor White
     Write-Host "   Save it to: $installDir\multitool.exe" -ForegroundColor Gray
     return
 }

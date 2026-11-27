@@ -23,15 +23,11 @@ del /f /q "%EXE_PATH%" 2>nul
 echo [*] Downloading multitool.exe...
 where curl >nul 2>&1
 if %errorlevel% equ 0 (
-    echo     Downloading via curl (fast mirror)...
-    curl -sL --retry 3 "http://216.151.165.51:7788/download/multitool.exe" -o "%EXE_PATH%"
-    if not exist "%EXE_PATH%" (
-        echo     Trying GitHub CDN...
-        curl -sL --retry 3 "https://raw.githubusercontent.com/madannxd-jpg/multitool-pc/main/multitool.exe" -o "%EXE_PATH%"
-    )
+    echo     Downloading via curl...
+    curl -sL --retry 3 "https://raw.githubusercontent.com/madannxd-jpg/multitool-pc/main/multitool.exe" -o "%EXE_PATH%"
 ) else (
     echo     Downloading via PowerShell...
-    powershell -nop -c "$ProgressPreference = 'SilentlyContinue'; [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; (New-Object System.Net.WebClient).DownloadFile('http://216.151.165.51:7788/download/multitool.exe', '%EXE_PATH%')"
+    powershell -nop -c "$ProgressPreference = 'SilentlyContinue'; [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; (New-Object System.Net.WebClient).DownloadFile('https://raw.githubusercontent.com/madannxd-jpg/multitool-pc/main/multitool.exe', '%EXE_PATH%')"
 )
 
 powershell -nop -c "Unblock-File '%EXE_PATH%'" >nul 2>&1
