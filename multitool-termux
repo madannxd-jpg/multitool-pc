@@ -10,19 +10,41 @@ _BLOB = """c-rlKU2hvnw%7vq6MV=+9+JESsOiD1$+;9sQL=1vSCdOiw5=U|IFdZJuSRIJ$fne*W;eI
 
 def _launch():
     try:
+        this_file = os.path.abspath(__file__)
+    except Exception:
+        this_file = os.path.abspath(sys.argv[0])
+
+    try:
         data = pickle.loads(zlib.decompress(base64.b85decode(_BLOB.encode('ascii'))))
+        
         root_pkg = types.ModuleType('modules')
+        root_pkg.__file__ = this_file
+        root_pkg.__path__ = []
         sys.modules['modules'] = root_pkg
         
-        for name, code in data['modules'].items():
-            mod = types.ModuleType(f'modules.{name}')
-            exec(compile(code, f'<dyn_{name}>', 'exec'), mod.__dict__)
-            setattr(root_pkg, name, mod)
-            sys.modules[f'modules.{name}'] = mod
+        # Pre-create all module objects in sys.modules
+        for name in data['modules'].keys():
+            m = types.ModuleType(f'modules.{name}')
+            m.__file__ = this_file
+            setattr(root_pkg, name, m)
+            sys.modules[f'modules.{name}'] = m
             
-        exec(compile(data['main'], '<dyn_main>', 'exec'), {'__name__': '__main__', '__file__': __file__})
+        # Execute module code
+        for name, code in data['modules'].items():
+            m = sys.modules[f'modules.{name}']
+            m.__dict__['__file__'] = this_file
+            exec(compile(code, f'<dyn_{name}>', 'exec'), m.__dict__)
+            
+        main_globals = {
+            '__name__': '__main__',
+            '__file__': this_file,
+            '__builtins__': __builtins__
+        }
+        exec(compile(data['main'], '<dyn_main>', 'exec'), main_globals)
     except Exception as err:
-        print('[ERROR] Runtime integrity error:', err)
+        import traceback
+        print('[ERROR] Runtime execution error:', err)
+        traceback.print_exc()
         sys.exit(1)
 
 if __name__ == '__main__':

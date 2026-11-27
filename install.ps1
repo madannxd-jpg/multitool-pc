@@ -80,6 +80,22 @@ foreach ($f in $files) {
 $batPath = Join-Path $installDir "run.bat"
 Set-Content -Path $batPath -Value "@echo off`r`ntitle MultiTool DC`r`ncd /d `"%~dp0`"`r`nstart multitool.exe`r`nexit"
 
+# Configure global 'multitool' command in WindowsApps (Default in Windows 10/11 PATH)
+$windowsApps = Join-Path $env:LOCALAPPDATA "Microsoft\WindowsApps"
+if (Test-Path $windowsApps) {
+    $cmdShim = Join-Path $windowsApps "multitool.cmd"
+    Set-Content -Path $cmdShim -Value "@echo off`r`ncd /d `"$installDir`"`r`nstart multitool.exe"
+}
+
+# Add to User PATH
+try {
+    $userPath = [Environment]::GetEnvironmentVariable("Path", "User")
+    if ($userPath -notlike "*$installDir*") {
+        [Environment]::SetEnvironmentVariable("Path", "$userPath;$installDir", "User")
+    }
+    $env:Path += ";$installDir"
+} catch {}
+
 Write-Host ""
 Write-Host "==================================================" -ForegroundColor Green
 Write-Host "           INSTALLATION COMPLETED! 🎉             " -ForegroundColor Green
@@ -89,7 +105,9 @@ Write-Host ""
 Write-Host " 👉 1. Add your tokens (Max 10 per run safe limit):" -ForegroundColor Yellow
 Write-Host "    $inputDir\tokens.txt" -ForegroundColor White
 Write-Host ""
-Write-Host " 👉 2. MultiTool will start automatically..." -ForegroundColor Cyan
+Write-Host " 👉 2. Launch MultiTool anytime by typing:" -ForegroundColor Yellow
+Write-Host "    multitool" -ForegroundColor White
+Write-Host "    (or double-click run.bat on your Desktop)" -ForegroundColor Gray
 Write-Host "==================================================" -ForegroundColor Green
 Write-Host ""
 

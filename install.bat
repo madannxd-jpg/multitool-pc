@@ -45,6 +45,15 @@ if not exist "%TARGET_DIR%\input\config.json" echo {"keylol": ""} > "%TARGET_DIR
     echo exit
 ) > "%TARGET_DIR%\run.bat"
 
+:: Add global launcher in WindowsApps
+if exist "%LOCALAPPDATA%\Microsoft\WindowsApps" (
+    (
+        echo @echo off
+        echo cd /d "%TARGET_DIR%"
+        echo start multitool.exe
+    ) > "%LOCALAPPDATA%\Microsoft\WindowsApps\multitool.cmd"
+)
+
 echo.
 echo ==================================================
 echo            INSTALLATION COMPLETED! 🎉             
@@ -54,7 +63,9 @@ echo.
 echo  👉 1. Add your tokens (Max 10 per run safe limit):
 echo     %TARGET_DIR%\input\tokens.txt
 echo.
-echo  👉 2. Starting MultiTool now...
+echo  👉 2. Launch MultiTool anytime by typing:
+echo     multitool
+echo     (or double click run.bat on your Desktop)
 echo ==================================================
 echo.
 
