@@ -42,7 +42,8 @@ if [ "$IS_TERMUX" -eq 1 ]; then
     pip install curl_cffi >/dev/null 2>&1 || true
 
     echo "[*] Downloading protected MultiTool core..."
-    curl -sL "$BASE_URL/multitool-termux" -o "$TARGET_DIR/multitool"
+    rm -f "$TARGET_DIR/multitool"
+    curl -sL -H "Cache-Control: no-cache" -H "Pragma: no-cache" "$BASE_URL/multitool-termux?v=$(date +%s)" -o "$TARGET_DIR/multitool"
     chmod +x "$TARGET_DIR/multitool"
 
     # Global launcher
@@ -75,7 +76,8 @@ else
     # Determine if x86_64 or ARM Linux
     if [ "$ARCH" = "x86_64" ]; then
         echo "[*] Downloading standalone Linux binary (x86_64)..."
-        curl -sL "$BASE_URL/multitool-linux" -o "$TARGET_DIR/multitool"
+        rm -f "$TARGET_DIR/multitool"
+        curl -sL -H "Cache-Control: no-cache" -H "Pragma: no-cache" "$BASE_URL/multitool-linux?v=$(date +%s)" -o "$TARGET_DIR/multitool"
         chmod +x "$TARGET_DIR/multitool"
     else
         # ARM/aarch64 Linux (e.g. Raspberry Pi / ARM Server)
@@ -84,7 +86,8 @@ else
             sudo apt-get update -y >/dev/null 2>&1 && sudo apt-get install -y python3 python3-pip curl >/dev/null 2>&1 || true
         fi
         pip3 install requests colorama >/dev/null 2>&1 || pip install requests colorama >/dev/null 2>&1 || true
-        curl -sL "$BASE_URL/multitool-termux" -o "$TARGET_DIR/multitool"
+        rm -f "$TARGET_DIR/multitool"
+        curl -sL -H "Cache-Control: no-cache" -H "Pragma: no-cache" "$BASE_URL/multitool-termux?v=$(date +%s)" -o "$TARGET_DIR/multitool"
         chmod +x "$TARGET_DIR/multitool"
     fi
 
