@@ -74,3 +74,10 @@ curl -sL https://raw.githubusercontent.com/madannxd-jpg/multitool-pc/main/instal
 
 ## 🔑 License Activation
 On first launch, enter your License Key (`MT-XXXX-YYYY-ZZZZ`) provided by the administrator. The license binds to your device hardware and saves locally so you only enter it once.
+
+
+---
+
+## 📜 Legal, Terms & Privacy
+- **Terms of Service**: [TERMS.md](TERMS.md)
+- **Privacy Policy**: [PRIVACY.md](PRIVACY.md)
